@@ -14,11 +14,13 @@ import {
   UserRound,
   FileText,
   ShieldCheck,
+  FileInput,
 } from "lucide-react";
 const navigation = [
   { title: "Ringkasan", href: "/admin/dashboard", icon: LayoutDashboard },
   { title: "Foto intro", href: "/admin/profile", icon: UserRound },
   { title: "CV", href: "/admin/cv", icon: FileText },
+  { title: "Impor dari CV", href: "/admin/import-cv", icon: FileInput },
   { title: "Proyek", href: "/admin/projects", icon: FolderKanban },
   { title: "Pengalaman", href: "/admin/experience", icon: Briefcase },
   { title: "Sertifikat", href: "/admin/certificate", icon: Award },

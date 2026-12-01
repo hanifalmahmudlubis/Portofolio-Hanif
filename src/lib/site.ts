@@ -5,7 +5,7 @@ export const DEFAULT_INTRO_IMAGE = "/profile.jpg";
 export const DEFAULT_INTRO_CUTOUT = "/profile-cutout.png";
 export const site = {
   name: "Hanif Al Mahmud Lubis",
-  email: "hanifmahmud2905@gmail.com",
+  email: "hanifalmahmud2905@gmail.com",
   github: "https://github.com/hanifalmahmudlubis?tab=repositories",
   linkedin: "https://www.linkedin.com/in/hanifalmahmudlubis/",
 };
