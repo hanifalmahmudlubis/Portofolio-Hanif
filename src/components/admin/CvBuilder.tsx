@@ -8,6 +8,7 @@ import { formatMonth } from "@/lib/site";
 import type { CvEditorData, Education, PersonalProfile } from "@/types/cv";
 import { Field, Textarea, FormSection } from "./Field";
 import CvPreview from "./CvPreview";
+import { notify } from "./Toast";
 import { CV_LIMITS } from "@/lib/cv-config";
 
 const tabs = [
@@ -112,8 +113,10 @@ export default function CvBuilder({ initial }: { initial: CvEditorData }) {
       );
       setSoftText(result.softSkills.join(", "));
       setMessage("Perubahan tersimpan dan tersinkron dengan portofolio");
+      notify("Data CV berhasil disimpan.");
       return true;
     } catch (error) {
+      notify(`Data CV belum tersimpan: ${errorMessage(error)}`, "error");
       if (mounted.current) setError(errorMessage(error));
       return false;
     } finally {

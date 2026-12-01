@@ -31,7 +31,11 @@ export async function api<T>(
   return data as T;
 }
 export function errorMessage(error: unknown) {
-  return error instanceof Error
-    ? error.message
-    : "Terjadi kesalahan. Silakan coba lagi.";
+  if (!(error instanceof Error)) return "Terjadi kesalahan. Silakan coba lagi.";
+  const fields = error instanceof RequestError && error.fields;
+  return fields
+    ? `${error.message} ${Object.entries(fields)
+        .map(([field, reason]) => `${field}: ${reason}`)
+        .join(" ")}`
+    : error.message;
 }

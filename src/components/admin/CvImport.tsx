@@ -5,6 +5,7 @@ import { FileUp, Upload } from "lucide-react";
 import type { TextItem } from "pdfjs-dist/types/src/display/api";
 import { api, errorMessage } from "@/lib/api-client";
 import { parseCv, pdfLines, type ImportedCv } from "@/lib/cv-import";
+import { notify } from "./Toast";
 import type { ImportPlan } from "@/lib/services/cv-import";
 
 const MAX_PDF = 5 * 1024 * 1024;
@@ -56,12 +57,10 @@ export default function CvImport() {
   const [skip, setSkip] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
 
   async function choose(file: File | undefined) {
     if (!file) return;
     setError("");
-    setDone(false);
     setPlan(null);
     setSkip(new Set());
     if (file.type !== "application/pdf" || file.size > MAX_PDF)
@@ -110,11 +109,14 @@ export default function CvImport() {
         method: "POST",
         body: JSON.stringify({ cv: selected(), apply: true }),
       });
-      setDone(true);
-      setPlan(null);
+      notify(
+        "Data CV sudah diterapkan ke website. Foto proyek baru bisa ditambahkan dari halaman Proyek.",
+      );
+      router.push("/admin/projects");
       router.refresh();
     } catch (error) {
       setError(errorMessage(error));
+      notify(`Data CV belum diterapkan: ${errorMessage(error)}`, "error");
     } finally {
       setBusy(false);
     }
@@ -144,12 +146,6 @@ export default function CvImport() {
       {error && (
         <p className="notice notice-error" role="alert">
           {error}
-        </p>
-      )}
-      {done && (
-        <p className="notice" role="status">
-          Data CV sudah diterapkan ke website. Periksa hasilnya di halaman
-          Proyek dan Pengalaman; foto proyek baru bisa ditambahkan dari sana.
         </p>
       )}
       <section className="admin-panel space-y-3">

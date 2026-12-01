@@ -44,6 +44,10 @@ test("an upload failure preserves the saved project and retry does not duplicate
   await expect(
     page.getByRole("alert").filter({ hasText: "Proyek sudah tersimpan" }),
   ).toBeVisible();
+  // The reason also pops up where the save button is, not only atop the form.
+  await expect(
+    page.getByText(/^Proyek belum tersimpan: Proyek sudah tersimpan/),
+  ).toBeVisible();
   const before = await (await page.request.get("/api/admin/projects")).json();
   expect(
     before.filter(
@@ -59,7 +63,8 @@ test("an upload failure preserves the saved project and retry does not duplicate
   await page
     .getByRole("button", { name: "Simpan proyek", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/admin\/projects\?saved=1/);
+  await expect(page).toHaveURL(/\/admin\/projects$/);
+  await expect(page.getByText("Proyek berhasil disimpan.")).toBeVisible();
   const after = await (await page.request.get("/api/admin/projects")).json();
   const matches = after.filter(
     (project: { slug: string }) =>
@@ -291,7 +296,8 @@ test("admin project UI supports create, upload, publication, edit, gallery and d
   await page
     .getByRole("button", { name: "Simpan proyek", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/admin\/projects\?saved=1/);
+  await expect(page).toHaveURL(/\/admin\/projects$/);
+  await expect(page.getByText("Proyek berhasil disimpan.")).toBeVisible();
   const row = page.getByRole("row").filter({ hasText: "UI workflow project" });
   await expect(row.getByText("Dipublikasikan", { exact: true })).toBeVisible();
   await row.getByRole("link", { name: "Edit", exact: true }).click();
@@ -301,12 +307,20 @@ test("admin project UI supports create, upload, publication, edit, gallery and d
   await expect(
     page.getByRole("checkbox", { name: "Python", exact: true }),
   ).toBeChecked();
+  await page.getByLabel("Judul proyek").fill("");
+  await page
+    .getByRole("button", { name: "Simpan proyek", exact: true })
+    .click();
+  await expect(
+    page.getByText(/^Belum tersimpan: kolom "Judul proyek"/),
+  ).toBeVisible();
   await page.getByLabel("Judul proyek").fill("Updated UI workflow project");
   await page.getByRole("button", { name: "Jadikan sampul" }).click();
   await page
     .getByRole("button", { name: "Simpan proyek", exact: true })
     .click();
-  await expect(page).toHaveURL(/\/admin\/projects\?saved=1/);
+  await expect(page).toHaveURL(/\/admin\/projects$/);
+  await expect(page.getByText("Proyek berhasil disimpan.")).toBeVisible();
   await page.clock.install({ time: new Date("2026-11-02T00:00:00Z") });
   await page.clock.pauseAt(new Date("2026-11-02T00:00:01Z"));
   await page.goto("/projects/ui-workflow-project");
@@ -376,7 +390,8 @@ test("experience and certificate admin forms create, update and delete without n
     .getByRole("textbox", { name: /^Deskripsi & kontribusi/ })
     .fill("A complete form submission.");
   await page.getByRole("button", { name: "Simpan pengalaman" }).click();
-  await expect(page).toHaveURL(/\/admin\/experience\?saved=1/);
+  await expect(page).toHaveURL(/\/admin\/experience$/);
+  await expect(page.getByText("Pengalaman berhasil disimpan.")).toBeVisible();
   await page
     .getByRole("row")
     .filter({ hasText: "UI test engineer" })
@@ -400,7 +415,8 @@ test("experience and certificate admin forms create, update and delete without n
     .fill("UI test certificate");
   await page.getByRole("textbox", { name: /^Penerbit/ }).fill("UI test issuer");
   await page.getByRole("button", { name: "Simpan sertifikat" }).click();
-  await expect(page).toHaveURL(/\/admin\/certificate\?saved=1/);
+  await expect(page).toHaveURL(/\/admin\/certificate$/);
+  await expect(page.getByText("Sertifikat berhasil disimpan.")).toBeVisible();
   await page
     .getByRole("row")
     .filter({ hasText: "UI test certificate" })

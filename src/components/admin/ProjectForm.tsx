@@ -5,7 +5,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Save, Plus, Check } from "lucide-react";
 import type { Project, ProjectImage, Technology } from "@/types/project";
-import { api, errorMessage, RequestError } from "@/lib/api-client";
+import { api, errorMessage } from "@/lib/api-client";
+import { notify } from "./Toast";
 import { imageUrl } from "@/lib/urls";
 import { MAX_IMAGE_SIZE, MAX_UPLOAD_COUNT } from "@/lib/upload-config";
 import { Field, Textarea, FormSection } from "./Field";
@@ -85,9 +86,10 @@ export default function ProjectForm({
       pendingFiles.length > MAX_UPLOAD_COUNT ||
       pendingFiles.some((file) => !file.size || file.size > MAX_IMAGE_SIZE)
     ) {
-      setError(
-        "Pilih maksimal 8 gambar, masing-masing maksimal 4 MB dan tidak kosong.",
-      );
+      const reason =
+        "Belum tersimpan: pilih maksimal 8 gambar, masing-masing maksimal 4 MB dan tidak kosong.";
+      setError(reason);
+      notify(reason, "error");
       return;
     }
     setBusy(true);
@@ -135,15 +137,12 @@ export default function ProjectForm({
           );
         }
       }
-      router.push("/admin/projects?saved=1");
+      notify("Proyek berhasil disimpan.");
+      router.push("/admin/projects");
       router.refresh();
     } catch (error) {
-      setError(
-        errorMessage(error) +
-          (error instanceof RequestError && error.fields
-            ? " " + Object.values(error.fields).join(" ")
-            : ""),
-      );
+      setError(errorMessage(error));
+      notify(`Proyek belum tersimpan: ${errorMessage(error)}`, "error");
     } finally {
       setBusy(false);
       setPhase("");

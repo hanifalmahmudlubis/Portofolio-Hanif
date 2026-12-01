@@ -18,6 +18,8 @@ test("importing the site's own CV PDF updates records without duplicating them",
   });
   expect(created.ok()).toBeTruthy();
   const before = await (await page.request.get("/api/experience")).json();
+  const profileBefore = (await (await page.request.get("/api/admin/cv")).json())
+    .profile;
   const pdf = await page.request.get("/api/admin/cv/pdf");
   expect(pdf.ok()).toBeTruthy();
 
@@ -35,6 +37,10 @@ test("importing the site's own CV PDF updates records without duplicating them",
   await expect(page.getByText("Data CV sudah diterapkan")).toBeVisible();
 
   const after = await (await page.request.get("/api/experience")).json();
+  // The PDF prints shortened links; importing must not truncate the stored ones.
+  expect(
+    (await (await page.request.get("/api/admin/cv")).json()).profile,
+  ).toEqual(profileBefore);
   expect(after.length).toBe(before.length);
   const kept = after.find(
     (row: { company: string }) => row.company === "Round Trip Company",

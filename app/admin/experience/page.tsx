@@ -3,14 +3,9 @@ import { listExperiences } from "@/lib/services/portfolio";
 import { formatMonth } from "@/lib/site";
 import PageHeading from "@/components/admin/PageHeading";
 import ContentList from "@/components/admin/ContentList";
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string }>;
-}) {
+export default async function Page() {
   await requireAdminPage();
   const items = await listExperiences();
-  const saved = (await searchParams).saved === "1";
   return (
     <>
       <PageHeading
@@ -18,12 +13,6 @@ export default async function Page({
         description="Ceritakan perjalanan profesional, kontribusi, dan dokumentasi Anda."
         action={{ href: "/admin/experience/new", label: "Tambah pengalaman" }}
       />
-      {saved && (
-        <p role="status" className="notice mb-6">
-          Perubahan berhasil disimpan. Konten publik sudah diperbarui sesuai
-          status publikasi.
-        </p>
-      )}
       <ContentList
         kind="experience"
         emptyLabel="Belum ada pengalaman. Tambahkan perjalanan profesional Anda."

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 import type { Experience } from "@/types/project";
 import { api, errorMessage } from "@/lib/api-client";
+import { notify } from "./Toast";
 import { toMonthInput } from "@/lib/site";
 import { Field, Textarea, FormSection } from "./Field";
 import CvPointsField from "./CvPointsField";
@@ -39,10 +40,12 @@ export default function ExperienceForm({
           }),
         },
       );
-      router.push("/admin/experience?saved=1");
+      notify("Pengalaman berhasil disimpan.");
+      router.push("/admin/experience");
       router.refresh();
     } catch (error) {
       setError(errorMessage(error));
+      notify(`Pengalaman belum tersimpan: ${errorMessage(error)}`, "error");
     } finally {
       setBusy(false);
     }

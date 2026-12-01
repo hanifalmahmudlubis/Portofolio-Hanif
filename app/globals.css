@@ -619,7 +619,14 @@ img {
     color: #1e1611;
     -webkit-text-stroke: 1px #fbf8f31c;
     text-shadow:
-      0 1px 0 #0d0907, 0 2px 0 #0d0907, 0 3px 0 #0d0907, 0 4px 0 #0d0907, 0 5px 0 #0d0907, 0 6px 0 #0d0907, 0 7px 0 #0d0907, 0 8px 0 #0d0907,
+      0 1px 0 #0d0907,
+      0 2px 0 #0d0907,
+      0 3px 0 #0d0907,
+      0 4px 0 #0d0907,
+      0 5px 0 #0d0907,
+      0 6px 0 #0d0907,
+      0 7px 0 #0d0907,
+      0 8px 0 #0d0907,
       0 22px 34px #000000b3;
   }
   .splash-floor {

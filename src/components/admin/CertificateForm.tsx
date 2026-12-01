@@ -6,6 +6,7 @@ import { Save } from "lucide-react";
 import type { Certificate } from "@/types/project";
 import { api, errorMessage } from "@/lib/api-client";
 import { Field, FormSection } from "./Field";
+import { notify } from "./Toast";
 export default function CertificateForm({
   certificate,
 }: {
@@ -24,10 +25,12 @@ export default function CertificateForm({
         certificate ? `/api/certificate/${certificate.id}` : "/api/certificate",
         { method: certificate ? "PUT" : "POST", body: JSON.stringify(data) },
       );
-      router.push("/admin/certificate?saved=1");
+      notify("Sertifikat berhasil disimpan.");
+      router.push("/admin/certificate");
       router.refresh();
     } catch (error) {
       setError(errorMessage(error));
+      notify(`Sertifikat belum tersimpan: ${errorMessage(error)}`, "error");
     } finally {
       setBusy(false);
     }

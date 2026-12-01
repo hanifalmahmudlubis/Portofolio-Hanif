@@ -29,6 +29,14 @@ export interface ImportPlan {
   certificates: { label: string; action: Action }[];
 }
 
+// A CV prints links without scheme, "www." or query ("github.com/x"), so compare only host and path.
+const sameLink = (value: string) =>
+  /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/|$)/i.test(value)
+    ? value
+        .replace(/^https?:\/\/(www\.)?|^www\./i, "")
+        .replace(/[?#].*$|\/+$/g, "")
+        .toLowerCase()
+    : value;
 const key = (value: string) => value.toLowerCase().replace(/[^a-z0-9]/g, "");
 const slugify = (value: string) =>
   value
@@ -151,7 +159,8 @@ export async function importCv(cv: ImportedCv, apply: boolean) {
       ([name, value]) =>
         value &&
         name in content.profile &&
-        content.profile[name as keyof typeof content.profile] !== value,
+        sameLink(content.profile[name as keyof typeof content.profile]) !==
+          sameLink(value),
     ),
   );
   const skillGroups = groupSkills(cv.skills);

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import Header from "./Header";
 import SessionGuard from "./SessionGuard";
+import Toast from "./Toast";
 export default function AdminShell({
   children,
 }: {
@@ -64,6 +65,7 @@ export default function AdminShell({
             {children}
           </main>
         </div>
+        <Toast />
       </div>
     </SessionGuard>
   );

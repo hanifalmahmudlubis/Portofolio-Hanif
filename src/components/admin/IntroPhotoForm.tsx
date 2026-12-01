@@ -13,6 +13,7 @@ import { Save, Upload } from "lucide-react";
 import { api, errorMessage } from "@/lib/api-client";
 import { MAX_IMAGE_SIZE } from "@/lib/upload-config";
 import { DEFAULT_INTRO_CUTOUT, DEFAULT_INTRO_IMAGE } from "@/lib/site";
+import { notify } from "./Toast";
 
 export default function IntroPhotoForm({ initialUrl }: { initialUrl: string }) {
   const router = useRouter();
@@ -60,9 +61,11 @@ export default function IntroPhotoForm({ initialUrl }: { initialUrl: string }) {
       setSelection(null);
       if (input.current) input.current.value = "";
       setMessage("Foto intro berhasil diperbarui");
+      notify("Foto intro berhasil disimpan.");
       router.refresh();
     } catch (error) {
       setError(errorMessage(error));
+      notify(`Foto intro belum tersimpan: ${errorMessage(error)}`, "error");
     } finally {
       setBusy(false);
     }

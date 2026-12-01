@@ -3,14 +3,9 @@ import { listProjects } from "@/lib/services/portfolio";
 
 import PageHeading from "@/components/admin/PageHeading";
 import ContentList from "@/components/admin/ContentList";
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{ saved?: string }>;
-}) {
+export default async function Page() {
   await requireAdminPage();
   const items = await listProjects(true);
-  const saved = (await searchParams).saved === "1";
   return (
     <>
       <PageHeading
@@ -18,12 +13,6 @@ export default async function Page({
         description="Kelola karya, galeri, teknologi, dan status publikasinya."
         action={{ href: "/admin/projects/new", label: "Tambah proyek" }}
       />
-      {saved && (
-        <p role="status" className="notice mb-6">
-          Perubahan berhasil disimpan. Konten publik sudah diperbarui sesuai
-          status publikasi.
-        </p>
-      )}
       <ContentList
         kind="projects"
         emptyLabel="Belum ada proyek. Mulai dengan menambahkan karya pertama."
