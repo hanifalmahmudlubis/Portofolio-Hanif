@@ -2,6 +2,7 @@ import { requireAdmin } from "@/lib/admin";
 import { apiHandler, readJson } from "@/lib/api/errors";
 import {
   addProjectImages,
+  deleteAllProjectImages,
   deleteProjectImage,
   setProjectCover,
 } from "@/lib/services/images";
@@ -17,10 +18,13 @@ export const POST = (request: Request, context: Context) =>
 export const DELETE = (request: Request, context: Context) =>
   apiHandler(async () => {
     await requireAdmin(request);
-    const result = await deleteProjectImage(
-      (await context.params).id,
-      new URL(request.url).searchParams.get("imageId"),
-    );
+    const { id } = await context.params;
+    const query = new URL(request.url).searchParams;
+    // Explicit flag, so a request that only forgot imageId never wipes the gallery.
+    const result =
+      query.get("all") === "1"
+        ? await deleteAllProjectImages(id)
+        : await deleteProjectImage(id, query.get("imageId"));
     refreshPortfolio();
     return result;
   });

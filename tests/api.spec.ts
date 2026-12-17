@@ -33,6 +33,7 @@ test("public API hides drafts; every administrative read and write is protected"
     "/api/certificate/missing",
     "/api/admin/messages/missing",
     "/api/projects/missing/images?imageId=missing",
+    "/api/projects/missing/images?all=1",
     "/api/admin/profile",
   ])
     expect((await request.delete(url)).status()).toBe(401);
@@ -245,6 +246,19 @@ test("project CRUD, publication, technology relation, image ownership, cover and
   expect(existsSync(path.join(process.cwd(), "public", image2.imageUrl))).toBe(
     false,
   );
+  await request.post(`/api/projects/${project.id}/images`, {
+    multipart: {
+      images: { name: "third.png", mimeType: "image/png", buffer: png },
+    },
+  });
+  const cleared = await request.delete(
+    `/api/projects/${project.id}/images?all=1`,
+  );
+  expect(cleared.status()).toBe(200);
+  expect((await cleared.json()).deleted).toBe(2);
+  expect(
+    (await (await request.get(`/api/projects/${project.id}`)).json()).images,
+  ).toHaveLength(0);
   expect((await request.delete(`/api/projects/${project.id}`)).status()).toBe(
     200,
   );

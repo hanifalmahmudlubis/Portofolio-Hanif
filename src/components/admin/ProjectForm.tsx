@@ -80,14 +80,56 @@ export default function ProjectForm({
       setImageBusy(false);
     }
   }
+  const invalidFiles = (files: File[]) =>
+    files.length > MAX_UPLOAD_COUNT ||
+    files.some((file) => !file.size || file.size > MAX_IMAGE_SIZE);
+  const invalidFilesReason =
+    "pilih maksimal 8 gambar, masing-masing maksimal 4 MB dan tidak kosong.";
+  // One request per file keeps each body under the Vercel Functions limit.
+  async function uploadFiles(projectId: string, files: File[]) {
+    for (const [index, file] of files.entries()) {
+      setPhase(`Mengunggah gambar ${index + 1}/${files.length}…`);
+      const upload = new FormData();
+      upload.append("images", file);
+      const uploaded = await api<ProjectImage[]>(
+        `/api/projects/${projectId}/images`,
+        { method: "POST", body: upload },
+      );
+      setImages((previous) => [...previous, ...uploaded]);
+      setPendingFiles((previous) => previous.filter((item) => item !== file));
+    }
+    if (filesRef.current) filesRef.current.value = "";
+  }
+  async function pickFiles(files: File[]) {
+    // A new project has no ID yet, so its images wait for the first save.
+    if (!savedId || !files.length) return setPendingFiles(files);
+    setError("");
+    if (invalidFiles(files)) {
+      const reason = `Gambar belum diunggah: ${invalidFilesReason}`;
+      setError(reason);
+      notify(reason, "error");
+      if (filesRef.current) filesRef.current.value = "";
+      return;
+    }
+    setPendingFiles(files);
+    setImageBusy(true);
+    try {
+      await uploadFiles(savedId, files);
+      notify(`${files.length} gambar berhasil diunggah.`);
+      router.refresh();
+    } catch (error) {
+      const reason = `Sebagian gambar belum terunggah. ${errorMessage(error)} Klik simpan untuk mencoba lagi.`;
+      setError(reason);
+      notify(reason, "error");
+    } finally {
+      setImageBusy(false);
+      setPhase("");
+    }
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (
-      pendingFiles.length > MAX_UPLOAD_COUNT ||
-      pendingFiles.some((file) => !file.size || file.size > MAX_IMAGE_SIZE)
-    ) {
-      const reason =
-        "Belum tersimpan: pilih maksimal 8 gambar, masing-masing maksimal 4 MB dan tidak kosong.";
+    if (invalidFiles(pendingFiles)) {
+      const reason = `Belum tersimpan: ${invalidFilesReason}`;
       setError(reason);
       notify(reason, "error");
       return;
@@ -117,20 +159,7 @@ export default function ProjectForm({
       const files = [...pendingFiles];
       if (files.length) {
         try {
-          for (const [index, file] of files.entries()) {
-            setPhase(`Mengunggah gambar ${index + 1}/${files.length}…`);
-            const upload = new FormData();
-            upload.append("images", file);
-            const uploaded = await api<ProjectImage[]>(
-              `/api/projects/${result.id}/images`,
-              { method: "POST", body: upload },
-            );
-            setImages((previous) => [...previous, ...uploaded]);
-            setPendingFiles((previous) =>
-              previous.filter((item) => item !== file),
-            );
-            if (filesRef.current) filesRef.current.value = "";
-          }
+          await uploadFiles(result.id, files);
         } catch (error) {
           throw new Error(
             `Proyek sudah tersimpan, tetapi gambar belum berhasil diunggah. ${errorMessage(error)} Klik simpan untuk mencoba lagi; proyek tidak akan diduplikasi.`,
@@ -313,6 +342,16 @@ export default function ProjectForm({
                 ))}
               </div>
             )}
+            {savedId && images.length > 1 && (
+              <div className="flex justify-end">
+                <DeleteButton
+                  endpoint={`/api/projects/${savedId}/images?all=1`}
+                  title={`semua ${images.length} gambar proyek`}
+                  label="Hapus semua gambar"
+                  onDeleted={() => setImages([])}
+                />
+              </div>
+            )}
             <label className="field rounded-lg border border-dashed border-brand bg-sand p-6">
               <span className="mb-2 flex items-center gap-3 text-sm text-brand">
                 <ImagePlus size={20} />
@@ -324,18 +363,22 @@ export default function ProjectForm({
                 multiple
                 accept="image/png,image/jpeg,image/webp,image/gif"
                 onChange={(event) =>
-                  setPendingFiles(Array.from(event.target.files || []))
+                  pickFiles(Array.from(event.target.files || []))
                 }
               />
               <small>
                 Pilih hingga 8 gambar sekaligus, maksimal 4 MB/gambar (PNG,
-                JPEG, WebP, GIF)
+                JPEG, WebP, GIF).{" "}
+                {savedId
+                  ? "Gambar langsung terunggah setelah dipilih."
+                  : "Gambar terunggah saat proyek pertama kali disimpan."}
               </small>
               <small>Galeri proyek berganti otomatis setiap 5 detik</small>
               {pendingFiles.length > 0 && (
                 <span className="text-xs text-brand">
-                  {pendingFiles.length} gambar menunggu unggahan saat proyek
-                  disimpan.
+                  {savedId
+                    ? `${pendingFiles.length} gambar belum terunggah. Klik simpan untuk mencoba lagi.`
+                    : `${pendingFiles.length} gambar menunggu unggahan saat proyek disimpan.`}
                 </span>
               )}
             </label>

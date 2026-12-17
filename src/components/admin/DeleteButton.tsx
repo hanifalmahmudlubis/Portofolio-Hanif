@@ -8,11 +8,13 @@ export default function DeleteButton({
   title,
   onDeleted,
   iconOnly = false,
+  label = "Hapus",
 }: {
   endpoint: string;
   title: string;
   onDeleted?: () => void;
   iconOnly?: boolean;
+  label?: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState(false);
@@ -44,7 +46,7 @@ export default function DeleteButton({
         aria-label={`Hapus ${title}`}
       >
         <Trash2 size={14} />
-        {!iconOnly && "Hapus"}
+        {!iconOnly && label}
       </button>
       <dialog
         ref={dialog}

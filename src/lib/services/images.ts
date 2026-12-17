@@ -62,6 +62,15 @@ export async function deleteProjectImage(
   await removeUpload(removed.imageUrl);
   return { success: true };
 }
+export async function deleteAllProjectImages(projectId: string) {
+  const removed = await prisma.$transaction(async (tx) => {
+    const images = await tx.projectImage.findMany({ where: { projectId } });
+    await tx.projectImage.deleteMany({ where: { projectId } });
+    return images;
+  });
+  await Promise.all(removed.map((image) => removeUpload(image.imageUrl)));
+  return { success: true, deleted: removed.length };
+}
 export async function setProjectCover(projectId: string, imageId: unknown) {
   if (typeof imageId !== "string")
     throw new ApiError(400, "ID gambar wajib diisi.");

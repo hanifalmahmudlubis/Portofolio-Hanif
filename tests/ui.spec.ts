@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { signInUi, png } from "./helpers";
+import { signInUi, png, sampleProject } from "./helpers";
 test("an upload failure preserves the saved project and retry does not duplicate it", async ({
   page,
 }) => {
@@ -471,4 +471,35 @@ test("mobile admin navigation and sign out work; login displays invalid credenti
   await page.getByRole("button", { name: "Buka navigasi admin" }).click();
   await page.getByRole("button", { name: "Keluar", exact: true }).click();
   await expect(page).toHaveURL(/\/admin\/login/);
+});
+test("editing a saved project uploads picked images at once and can delete them all", async ({
+  page,
+}) => {
+  await signInUi(page);
+  const project = await (
+    await page.request.post("/api/projects", {
+      data: { ...sampleProject, slug: "instant-upload-project" },
+    })
+  ).json();
+  await page.goto(`/admin/projects/${project.id}`);
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: "one.png", mimeType: "image/png", buffer: png },
+    { name: "two.png", mimeType: "image/png", buffer: png },
+  ]);
+  await expect(page.getByText("2 gambar berhasil diunggah.")).toBeVisible();
+  const images = async () =>
+    (await (await page.request.get("/api/admin/projects")).json()).find(
+      (item: { id: string }) => item.id === project.id,
+    ).images;
+  // Uploaded without pressing save.
+  expect(await images()).toHaveLength(2);
+  await page
+    .getByRole("button", { name: "Hapus semua 2 gambar proyek" })
+    .click();
+  await page.getByRole("button", { name: "Ya, hapus" }).click();
+  await expect(
+    page.getByRole("button", { name: "Jadikan sampul" }),
+  ).toHaveCount(0);
+  expect(await images()).toHaveLength(0);
+  await page.request.delete(`/api/projects/${project.id}`);
 });
