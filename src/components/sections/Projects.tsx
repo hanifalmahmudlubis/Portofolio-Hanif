@@ -11,10 +11,6 @@ import { safeUrl } from "@/lib/urls";
 import { projectsByCategory, projectsByYear } from "@/lib/insights";
 
 export default function Projects({ projects }: { projects: Project[] }) {
-  // Featured work leads; the rest keep their curated order.
-  const ordered = [...projects].sort(
-    (a, b) => Number(b.featured) - Number(a.featured),
-  );
   const technologies = new Set(
     projects.flatMap((project) =>
       project.technologies.map(({ technology }) => technology.name),
@@ -31,9 +27,9 @@ export default function Projects({ projects }: { projects: Project[] }) {
             </Link>
           </Reveal>
         </div>
-        {ordered.length ? (
+        {projects.length ? (
           <div className="showcase">
-            {ordered.map((project, index) => {
+            {projects.map((project, index) => {
               const cover = projectCover(project);
               const repository = safeUrl(project.githubUrl);
               return (

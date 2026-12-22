@@ -67,11 +67,11 @@ export function FormSection({
 }) {
   return (
     <section className="admin-panel">
-      <h2 className="text-base font-medium">{title}</h2>
+      <h2 className="text-base font-semibold">{title}</h2>
       {description && (
-        <p className="muted mt-2 text-xs leading-6">{description}</p>
+        <p className="muted mt-1 text-[13px] leading-5">{description}</p>
       )}
-      <div className="mt-6 space-y-5">{children}</div>
+      <div className="mt-5 space-y-5">{children}</div>
     </section>
   );
 }

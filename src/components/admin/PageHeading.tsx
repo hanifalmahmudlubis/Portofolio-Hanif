@@ -12,18 +12,18 @@ export default function PageHeading({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-10">
+    <div className="mb-7">
       {back && (
-        <Link href={back} className="detail-back mb-5">
+        <Link href={back} className="detail-back mb-3">
           <ArrowLeft size={14} />
           Kembali
         </Link>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
           <h1 className="admin-page-title">{title}</h1>
           {description && (
-            <p className="muted mt-3 max-w-2xl text-sm leading-6">
+            <p className="muted mt-2 max-w-2xl text-sm leading-6">
               {description}
             </p>
           )}

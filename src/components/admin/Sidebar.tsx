@@ -9,7 +9,6 @@ import {
   Award,
   MessageSquare,
   LogOut,
-  ArrowUpRight,
   X,
   UserRound,
   FileText,
@@ -17,15 +16,35 @@ import {
   FileInput,
 } from "lucide-react";
 const navigation = [
-  { title: "Ringkasan", href: "/admin/dashboard", icon: LayoutDashboard },
-  { title: "Foto intro", href: "/admin/profile", icon: UserRound },
-  { title: "CV", href: "/admin/cv", icon: FileText },
-  { title: "Impor dari CV", href: "/admin/import-cv", icon: FileInput },
-  { title: "Proyek", href: "/admin/projects", icon: FolderKanban },
-  { title: "Pengalaman", href: "/admin/experience", icon: Briefcase },
-  { title: "Sertifikat", href: "/admin/certificate", icon: Award },
-  { title: "Pesan masuk", href: "/admin/messages", icon: MessageSquare },
-  { title: "Sesi browser", href: "/admin/session", icon: ShieldCheck },
+  {
+    label: "",
+    items: [
+      { title: "Ringkasan", href: "/admin/dashboard", icon: LayoutDashboard },
+    ],
+  },
+  {
+    label: "Konten",
+    items: [
+      { title: "Proyek", href: "/admin/projects", icon: FolderKanban },
+      { title: "Pengalaman", href: "/admin/experience", icon: Briefcase },
+      { title: "Sertifikat", href: "/admin/certificate", icon: Award },
+      { title: "Foto intro", href: "/admin/profile", icon: UserRound },
+    ],
+  },
+  {
+    label: "Curriculum vitae",
+    items: [
+      { title: "CV", href: "/admin/cv", icon: FileText },
+      { title: "Impor dari CV", href: "/admin/import-cv", icon: FileInput },
+    ],
+  },
+  {
+    label: "Lainnya",
+    items: [
+      { title: "Pesan masuk", href: "/admin/messages", icon: MessageSquare },
+      { title: "Sesi browser", href: "/admin/session", icon: ShieldCheck },
+    ],
+  },
 ];
 export default function Sidebar({
   open,
@@ -37,9 +56,9 @@ export default function Sidebar({
   const pathname = usePathname();
   return (
     <aside id="admin-navigation" className="admin-sidebar" data-open={open}>
-      <div className="flex items-center justify-between">
+      <div className="flex min-h-11 items-center justify-between">
         <Link href="/admin/dashboard" onClick={close} className="brand px-3">
-          Hanif
+          Hanif<span className="dot">.</span>
         </Link>
         <button
           onClick={close}
@@ -49,30 +68,31 @@ export default function Sidebar({
           <X size={18} />
         </button>
       </div>
-      <p className="admin-sidebar-label">Studio</p>
-      <nav aria-label="Navigasi admin" className="space-y-1">
-        {navigation.map(({ title, href, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            onClick={close}
-            className="admin-nav-link"
-            aria-current={pathname.startsWith(href) ? "page" : undefined}
-          >
-            <Icon size={17} strokeWidth={1.6} />
-            {title}
-          </Link>
+      <nav aria-label="Navigasi admin" className="admin-nav">
+        {navigation.map(({ label, items }) => (
+          <div key={label}>
+            {label && <p className="admin-sidebar-label">{label}</p>}
+            {items.map(({ title, href, icon: Icon }) => (
+              <Link
+                key={href}
+                href={href}
+                onClick={close}
+                className="admin-nav-link"
+                aria-current={pathname.startsWith(href) ? "page" : undefined}
+              >
+                <Icon size={17} strokeWidth={1.7} />
+                {title}
+              </Link>
+            ))}
+          </div>
         ))}
       </nav>
-      <div className="mt-auto space-y-1 border-t border-white/10 pt-5">
-        <Link href="/" target="_blank" className="admin-nav-link">
-          Lihat portofolio <ArrowUpRight size={14} className="ml-auto" />
-        </Link>
+      <div className="border-t border-white/10 pt-3">
         <button
           onClick={() => signOut({ callbackUrl: "/admin/login" })}
           className="admin-nav-link w-full"
         >
-          <LogOut size={16} />
+          <LogOut size={17} strokeWidth={1.7} />
           Keluar
         </button>
       </div>

@@ -251,6 +251,7 @@ export async function importCv(cv: ImportedCv, apply: boolean) {
       await saveProject(
         {
           ...found,
+          displayOrder: undefined, // keep the position chosen in the admin
           projectType: row.projectType || found.projectType,
           cvHighlights: highlights.length ? highlights : found.cvHighlights,
           technologyIds: ids,

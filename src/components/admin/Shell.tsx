@@ -47,7 +47,7 @@ export default function AdminShell({
     return <div className="admin-shell">{children}</div>;
   return (
     <SessionGuard>
-      <div className="admin-shell">
+      <div className="admin-shell admin-frame">
         <a href="#admin-content" className="skip-link">
           Lewati navigasi
         </a>

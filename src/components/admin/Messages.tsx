@@ -48,7 +48,11 @@ export default function Messages({ messages }: { messages: ContactMessage[] }) {
           {error}
         </p>
       )}
-      <div className="mb-6 flex gap-3">
+      <div
+        className="admin-tabs mb-4 w-fit"
+        role="group"
+        aria-label="Filter pesan"
+      >
         {[
           ["all", "Semua pesan"],
           ["unread", "Belum dibaca"],
@@ -56,7 +60,6 @@ export default function Messages({ messages }: { messages: ContactMessage[] }) {
           <button
             key={value}
             onClick={() => setFilter(value)}
-            className={`button ${filter === value ? "button-primary" : "button-secondary"}`}
             aria-pressed={filter === value}
           >
             {label}

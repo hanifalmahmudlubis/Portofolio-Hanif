@@ -57,11 +57,7 @@ export default function Toast() {
       key={toast.id}
       aria-live={toast.tone === "error" ? "assertive" : "polite"}
       data-tone={toast.tone}
-      className={`fixed bottom-5 right-5 left-5 z-50 mx-auto flex max-w-md items-start gap-3 rounded-lg border p-4 text-sm shadow-lg sm:left-auto ${
-        toast.tone === "error"
-          ? "border-red-300 bg-red-50 text-red-900"
-          : "border-green-300 bg-green-50 text-green-900"
-      }`}
+      className="admin-toast"
     >
       <Icon size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
       <p className="flex-1">{toast.message}</p>

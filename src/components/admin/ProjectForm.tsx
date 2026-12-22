@@ -15,9 +15,13 @@ import CvPointsField from "./CvPointsField";
 export default function ProjectForm({
   project,
   technologies: initialTechnologies,
+  position,
+  positions,
 }: {
   project?: Project;
   technologies: Technology[];
+  position: number;
+  positions: number;
 }) {
   const router = useRouter();
   const [savedId, setSavedId] = useState(project?.id);
@@ -25,6 +29,9 @@ export default function ProjectForm({
   const [slugEdited, setSlugEdited] = useState(!!project);
   const [images, setImages] = useState<ProjectImage[]>(project?.images || []);
   const [technologies, setTechnologies] = useState(initialTechnologies);
+  const sortedTechnologies = [...technologies].sort((a, b) =>
+    a.name.localeCompare(b.name, "id"),
+  );
   const [selected, setSelected] = useState(
     project?.technologies.map((item) => item.technology.id) || [],
   );
@@ -186,9 +193,9 @@ export default function ProjectForm({
       )}
       <fieldset
         disabled={busy || imageBusy}
-        className="grid min-w-0 gap-6 xl:grid-cols-[1fr_310px]"
+        className="grid min-w-0 gap-5 xl:grid-cols-[minmax(0,1fr)_340px]"
       >
-        <div className="min-w-0 space-y-6">
+        <div className="min-w-0 space-y-5">
           <FormSection
             title="Informasi proyek"
             description="Beri konteks singkat tentang karya Anda. Kolom bertanda * wajib diisi."
@@ -296,7 +303,7 @@ export default function ProjectForm({
                 {images.map((image) => (
                   <div
                     key={image.id}
-                    className="overflow-hidden rounded-lg border border-line"
+                    className="overflow-hidden rounded-xl border border-line"
                   >
                     <div className="relative aspect-video bg-sand">
                       {imageUrl(image.imageUrl) && (
@@ -352,7 +359,7 @@ export default function ProjectForm({
                 />
               </div>
             )}
-            <label className="field rounded-lg border border-dashed border-brand bg-sand p-6">
+            <label className="field admin-dropzone">
               <span className="mb-2 flex items-center gap-3 text-sm text-brand">
                 <ImagePlus size={20} />
                 Tambahkan gambar
@@ -384,11 +391,10 @@ export default function ProjectForm({
             </label>
           </FormSection>
         </div>
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-5">
           <FormSection title="Publikasi">
-            <label className="flex items-start gap-3 text-sm">
+            <label className="admin-switch">
               <input
-                className="mt-1 accent-brand"
                 type="checkbox"
                 name="published"
                 defaultChecked={project?.published}
@@ -400,9 +406,8 @@ export default function ProjectForm({
                 </small>
               </span>
             </label>
-            <label className="flex items-start gap-3 text-sm">
+            <label className="admin-switch">
               <input
-                className="mt-1 accent-brand"
                 type="checkbox"
                 name="featured"
                 defaultChecked={project?.featured}
@@ -426,29 +431,28 @@ export default function ProjectForm({
               />
               <Field
                 label="Urutan"
-                hint="Untuk proyek pada tahun yang sama"
                 name="displayOrder"
                 type="number"
-                min={0}
-                max={10000}
+                min={1}
+                max={positions}
                 required
-                defaultValue={project?.displayOrder || 0}
+                defaultValue={position}
               />
             </div>
+            <small className="muted block text-[13px] leading-5">
+              Urutan 1 tampil paling atas di website, dashboard, dan CV. Proyek
+              lain bergeser otomatis.
+            </small>
           </FormSection>
           <FormSection
             title="Teknologi"
             description="Teknologi terhubung dengan proyek dan toolkit publik."
           >
             <div className="flex max-h-64 flex-wrap gap-2 overflow-y-auto">
-              {technologies.map((technology) => (
-                <label
-                  key={technology.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded border px-2 py-1.5 text-[13px] ${selected.includes(technology.id) ? "border-brand bg-brand/10 text-brand" : "border-line text-mute"}`}
-                >
+              {sortedTechnologies.map((technology) => (
+                <label key={technology.id} className="admin-chip">
                   <input
                     type="checkbox"
-                    className="accent-brand"
                     checked={selected.includes(technology.id)}
                     onChange={(event) =>
                       setSelected((previous) =>
@@ -510,8 +514,8 @@ export default function ProjectForm({
           </FormSection>
         </div>
       </fieldset>
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-sand p-5">
-        <p className="muted text-xs">
+      <div className="admin-savebar">
+        <p className={`muted text-[13px] ${phase ? "" : "max-md:hidden"}`}>
           {phase || "Perubahan akan diterapkan setelah disimpan."}
         </p>
         <div className="flex gap-3">

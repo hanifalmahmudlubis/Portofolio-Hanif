@@ -1,7 +1,9 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { Pencil, Search, FolderOpen, ArrowUpRight } from "lucide-react";
+import { initials } from "@/lib/project-cover";
 import DeleteButton from "./DeleteButton";
 type Item = {
   id: string;
@@ -11,7 +13,15 @@ type Item = {
   published?: boolean;
   featured?: boolean;
   publicHref?: string;
+  /** Place in the public order; the list must arrive in that order. */
+  position?: number;
+  image?: string | null;
 };
+const statuses = [
+  ["all", "Semua"],
+  ["published", "Publik"],
+  ["draft", "Draft"],
+] as const;
 export default function ContentList({
   items,
   kind,
@@ -34,9 +44,12 @@ export default function ContentList({
   );
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <label className="relative w-full max-w-sm">
-          <Search size={15} className="absolute left-3 top-3.5 text-mute" />
+          <Search
+            size={15}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-mute"
+          />
           <input
             aria-label="Cari konten"
             className="input !pl-10"
@@ -46,22 +59,25 @@ export default function ContentList({
           />
         </label>
         {kind === "projects" && (
-          <select
-            aria-label="Filter status"
-            className="input !w-auto"
-            value={filter}
-            onChange={(event) => setFilter(event.target.value)}
-          >
-            <option value="all">Semua status</option>
-            <option value="published">Dipublikasikan</option>
-            <option value="draft">Draft</option>
-          </select>
+          <div className="admin-tabs" role="group" aria-label="Filter status">
+            {statuses.map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={filter === value}
+                onClick={() => setFilter(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         )}
       </div>
-      <div className="overflow-x-auto rounded-xl border border-line">
-        <table className="admin-table min-w-[680px]">
+      <div className="admin-list">
+        <table className="admin-table">
           <thead>
             <tr>
+              {kind === "projects" && <th className="w-20">Urutan</th>}
               <th>Konten</th>
               <th>{kind === "projects" ? "Tahun" : "Periode"}</th>
               {kind === "projects" && <th>Status</th>}
@@ -71,21 +87,39 @@ export default function ContentList({
           <tbody>
             {visible.map((item) => (
               <tr key={item.id}>
-                <td>
-                  <Link
-                    href={`/admin/${kind}/${item.id}`}
-                    className="font-medium hover:text-brand"
-                  >
-                    {item.title}
-                  </Link>
-                  <p className="muted mt-2 text-[13px]">
-                    {item.subtitle}
-                    {item.featured && (
-                      <span className="ml-2 text-brand">· Unggulan</span>
+                {kind === "projects" && (
+                  <td>
+                    <span className="admin-order">{item.position}</span>
+                  </td>
+                )}
+                <td className="admin-list-main">
+                  <div className="flex items-center gap-4">
+                    {kind === "projects" && (
+                      <span className="admin-thumb">
+                        {item.image ? (
+                          <Image src={item.image} alt="" fill sizes="72px" />
+                        ) : (
+                          initials(item.title)
+                        )}
+                      </span>
                     )}
-                  </p>
+                    <div className="min-w-0">
+                      <Link
+                        href={`/admin/${kind}/${item.id}`}
+                        className="font-semibold hover:text-brand"
+                      >
+                        {item.title}
+                      </Link>
+                      <p className="muted mt-1 text-[13px]">
+                        {item.subtitle}
+                        {item.featured && (
+                          <span className="ml-2 text-brand">· Unggulan</span>
+                        )}
+                      </p>
+                    </div>
+                  </div>
                 </td>
-                <td className="whitespace-nowrap font-mono text-xs text-ink-soft">
+                <td className="whitespace-nowrap text-[13px] tabular-nums text-ink-soft">
                   {item.meta}
                 </td>
                 {kind === "projects" && (
@@ -93,13 +127,13 @@ export default function ContentList({
                     <span
                       className={`status ${item.published ? "" : "status-draft"}`}
                     >
-                      <span className="h-1 w-1 rounded-full bg-current" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-current" />
                       {item.published ? "Dipublikasikan" : "Draft"}
                     </span>
                   </td>
                 )}
-                <td>
-                  <div className="flex justify-end gap-2">
+                <td className="admin-list-actions">
+                  <div className="flex justify-end gap-1.5">
                     {item.publicHref && (
                       <Link
                         href={item.publicHref}
@@ -120,6 +154,7 @@ export default function ContentList({
                     <DeleteButton
                       endpoint={`/api/${kind}/${item.id}`}
                       title={item.title}
+                      iconOnly
                       onDeleted={() =>
                         setDeleted((previous) => [...previous, item.id])
                       }

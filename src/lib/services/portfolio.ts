@@ -26,16 +26,18 @@ export const projectInclude = {
 export type ProjectRecord = Prisma.ProjectGetPayload<{
   include: typeof projectInclude;
 }>;
+/** The "Urutan" set in the admin decides the order everywhere projects are listed. */
+const projectOrder = [
+  { displayOrder: "asc" },
+  { year: "desc" },
+  { featured: "desc" },
+  { createdAt: "desc" },
+] satisfies Prisma.ProjectOrderByWithRelationInput[];
 export const listProjects = (admin = false) =>
   prisma.project.findMany({
     where: admin ? {} : { published: true },
     include: projectInclude,
-    orderBy: [
-      { year: "desc" },
-      { displayOrder: "asc" },
-      { featured: "desc" },
-      { createdAt: "desc" },
-    ],
+    orderBy: projectOrder,
   });
 export const getPublicProject = cache((slug: string) =>
   prisma.project.findFirst({
@@ -102,16 +104,42 @@ export async function saveProject(body: Record<string, unknown>, id?: string) {
         create: technologyIds.map((technologyId) => ({ technologyId })),
       }
     : undefined;
-  return id
-    ? prisma.project.update({
-        where: { id },
-        data: { ...data, technologies },
-        include: projectInclude,
-      })
-    : prisma.project.create({
-        data: { ...data, technologies },
-        include: projectInclude,
+  return prisma.$transaction(async (tx) => {
+    const saved = id
+      ? await tx.project.update({
+          where: { id },
+          data: { ...data, technologies },
+          select: { id: true },
+        })
+      : await tx.project.create({
+          data: { ...data, technologies },
+          select: { id: true },
+        });
+    // displayOrder is a position: the others shift so numbers stay 1..n and unique.
+    // A new project without one goes last; an update without one keeps its place.
+    if (!id || data.displayOrder !== undefined) {
+      const rows = await tx.project.findMany({
+        where: { id: { not: saved.id } },
+        orderBy: projectOrder,
+        select: { id: true, displayOrder: true },
       });
+      const position = data.displayOrder ?? rows.length + 1;
+      rows.splice(Math.max(0, position - 1), 0, {
+        id: saved.id,
+        displayOrder: -1,
+      });
+      for (const [index, row] of rows.entries())
+        if (row.displayOrder !== index + 1)
+          await tx.project.update({
+            where: { id: row.id },
+            data: { displayOrder: index + 1 },
+          });
+    }
+    return tx.project.findUniqueOrThrow({
+      where: { id: saved.id },
+      include: projectInclude,
+    });
+  });
 }
 export async function deleteProject(id: string) {
   const removed = await prisma.project.delete({
@@ -176,8 +204,8 @@ export async function getDashboard() {
     prisma.certificate.count(),
     prisma.contactMessage.count({ where: { isRead: false } }),
     prisma.project.findMany({
-      take: 5,
-      orderBy: [{ year: "desc" }, { createdAt: "desc" }],
+      take: 6,
+      orderBy: projectOrder,
       include: projectInclude,
     }),
   ]);

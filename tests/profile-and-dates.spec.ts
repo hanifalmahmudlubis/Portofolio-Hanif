@@ -68,7 +68,7 @@ test("intro photo persists, publishes, rejects invalid replacements and cleans u
   }
 });
 
-test("date-based content remains newest first regardless of entry order or manual priority", async ({
+test("projects follow their admin position; dated content stays newest first", async ({
   request,
 }) => {
   await signInApi(request, "profile");
@@ -81,35 +81,63 @@ test("date-based content remains newest first regardless of entry order or manua
       cleanup.push(`${endpoint}/${value.id}`);
       return value;
     }
-    const latest = await create("/api/projects", {
+    const ids = async (endpoint: string) =>
+      (await (await request.get(endpoint)).json()).map(
+        (project: { id: string }) => project.id,
+      );
+    const before = await ids("/api/admin/projects");
+    // No position: goes last, even though it is the newest and featured.
+    const last = await create("/api/projects", {
       ...sampleProject,
-      slug: "chronology-latest",
+      slug: "order-last",
       year: 2030,
       published: true,
-      displayOrder: 9999,
+      featured: true,
     });
-    await create("/api/projects", {
+    const second = await create("/api/projects", {
       ...sampleProject,
-      slug: "chronology-old",
+      slug: "order-second",
       year: 2001,
       published: true,
-      featured: true,
-      displayOrder: 0,
+      displayOrder: 2,
     });
-    for (const endpoint of ["/api/projects", "/api/admin/projects"]) {
-      const projects = await (await request.get(endpoint)).json();
-      expect(projects[0].id).toBe(latest.id);
+    expect(second.displayOrder).toBe(2);
+    let expected = [before[0], second.id, ...before.slice(1), last.id];
+    expect(await ids("/api/admin/projects")).toEqual(expected);
+    // Moving down and saving past the end both keep positions 1..n.
+    for (const [displayOrder, index] of [
+      [3, 2],
+      [9999, expected.length - 1],
+      [1, 0],
+    ]) {
+      const response = await request.put(`/api/projects/${second.id}`, {
+        data: {
+          ...sampleProject,
+          slug: "order-second",
+          year: 2001,
+          published: true,
+          displayOrder,
+        },
+      });
+      expect(response.status()).toBe(200);
+      expected = expected.filter((id) => id !== second.id);
+      expected.splice(index, 0, second.id);
+      const projects = await (await request.get("/api/admin/projects")).json();
+      expect(projects.map((project: { id: string }) => project.id)).toEqual(
+        expected,
+      );
       expect(
-        projects.every(
-          (project: { year: number }, index: number) =>
-            index === 0 || projects[index - 1].year >= project.year,
+        projects.map(
+          (project: { displayOrder: number }) => project.displayOrder,
         ),
-      ).toBe(true);
+      ).toEqual(expected.map((_, position) => position + 1));
     }
+    const shown = await ids("/api/projects");
+    expect(shown).toEqual(expected.filter((id) => shown.includes(id)));
     expect(
       (await (await request.get("/api/admin/dashboard")).json())
         .recentProjects[0].id,
-    ).toBe(latest.id);
+    ).toBe(second.id);
     const experience = {
       company: "Chronology company",
       description: "Chronology test",
