@@ -1,6 +1,6 @@
 "use client";
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Project } from "@/types/project";
 import ProjectCarousel from "./ProjectCarousel";
 export default function ProjectGrid({
@@ -21,12 +21,16 @@ export default function ProjectGrid({
     "All projects",
     ...new Set(projects.map((project) => project.category)),
   ];
-  const filtered = projects.filter(
-    (project) =>
-      (category === "All projects" || project.category === category) &&
-      `${project.title} ${project.shortDescription} ${project.technologies.map((item) => item.technology.name).join(" ")}`
-        .toLowerCase()
-        .includes(query.toLowerCase()),
+  const filtered = useMemo(
+    () =>
+      projects.filter(
+        (project) =>
+          (category === "All projects" || project.category === category) &&
+          `${project.title} ${project.shortDescription} ${project.technologies.map((item) => item.technology.name).join(" ")}`
+            .toLowerCase()
+            .includes(query.toLowerCase()),
+      ),
+    [projects, category, query],
   );
   return (
     <div>
@@ -66,7 +70,7 @@ export default function ProjectGrid({
         {filtered.length} projects found
       </p>
       {filtered.length ? (
-        <ProjectCarousel key={`${category}|${query}`} projects={filtered} />
+        <ProjectCarousel projects={filtered} />
       ) : (
         <div className="empty-state">
           <p>No projects found.</p>

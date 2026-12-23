@@ -1370,17 +1370,20 @@ img {
 
   /* ---------- Project slider ---------- */
   .carousel {
-    position: relative;
-    --side: 44px;
-    --gap: 14px;
+    --card: 74vw;
+    --edge: 20px;
+    --rise: 34px;
+    --shift: -8%;
+  }
+  .carousel-stage {
+    margin-inline: calc(-1 * var(--edge));
   }
   .carousel-track {
     position: relative;
     display: flex;
-    justify-content: safe center;
-    gap: var(--gap);
-    margin-inline: -20px;
-    padding: 12px var(--side) 36px;
+    /* Room for the shadow, taken back by the negative margin. */
+    padding: 28px calc(50% - var(--card) / 2) 84px;
+    margin-bottom: -36px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-behavior: smooth;
@@ -1397,113 +1400,73 @@ img {
     user-select: none;
   }
   .carousel-track > li {
-    flex: 0 0 100%;
+    --d: 0;
+    --away: max(var(--d), -1 * var(--d));
+    position: relative;
+    flex: 0 0 var(--card);
     min-width: 0;
     scroll-snap-align: center;
-    transition:
-      transform 0.45s var(--ease),
-      filter 0.45s,
-      opacity 0.45s;
   }
-  .carousel-track > li[data-place="side"] {
-    transform: scale(0.94);
+  /* The centered card is full size and sharp; its neighbours step back and down. */
+  .carousel-card {
+    height: 100%;
+    transform: translateY(calc(var(--away) * var(--rise)))
+      scale(calc(1 - var(--away) * 0.15));
+    filter: blur(calc(var(--away) * 1.5px));
+    opacity: calc(1 - var(--away) * 0.35);
   }
-  .carousel-track > li[data-place="far"] {
-    transform: scale(0.88);
-    filter: blur(3px);
-    opacity: 0.55;
-  }
-  .carousel-track > li[data-place="far"]:focus-within {
+  .carousel-track > li[data-active] .carousel-card {
     filter: none;
-    opacity: 1;
   }
-  .carousel-nav {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
+  .carousel-track > li[data-active] .project-card {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-lift);
   }
-  .carousel-nav .icon-button {
-    width: 44px;
-    height: 44px;
-    flex-shrink: 0;
+  /* The picture slides inside its frame; the zoom keeps the frame filled. */
+  .carousel-card .browser-view img {
+    translate: calc(var(--d) * var(--shift));
+    scale: calc(1 + var(--away) * 0.16);
   }
-  .carousel-nav .icon-button:disabled {
-    opacity: 0.4;
-    pointer-events: none;
+  /* Reaching the center: the frame settles, then the text comes up. */
+  .carousel-track > li[data-active] .browser {
+    animation: card-settle 0.55s var(--ease);
   }
-  .carousel-count {
-    min-width: 72px;
-    text-align: center;
-    font-size: 15px;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
+  .carousel-track > li[data-active] .project-meta {
+    animation: card-text 0.5s var(--ease);
   }
-  .carousel-numbers {
-    display: none;
+  .carousel-track > li[data-active] .project-title {
+    animation: card-text 0.6s var(--ease) 0.05s backwards;
+  }
+  .carousel-stage[data-inview="false"] .project-card {
+    opacity: 0;
+  }
+  .carousel-stage[data-inview="true"] .project-card {
+    animation: card-rise 0.6s var(--ease) backwards;
   }
   @media (min-width: 640px) {
     .carousel {
-      --side: 21%;
+      --card: 380px;
     }
   }
   @media (min-width: 768px) {
-    .carousel-track {
-      margin-inline: -24px;
+    .carousel {
+      --edge: 24px;
     }
   }
   @media (min-width: 1024px) {
     .carousel {
-      --side: 9%;
-      --gap: 22px;
+      --card: 400px;
+      --edge: 0px;
     }
     .carousel-track {
-      margin-inline: 0;
       cursor: grab;
       mask-image: linear-gradient(
         90deg,
         transparent,
-        #000 7%,
-        #000 93%,
+        #000 4%,
+        #000 96%,
         transparent
       );
-    }
-    .carousel-track > li {
-      flex-basis: calc((100% - 2 * var(--gap)) / 3);
-    }
-    .carousel-count {
-      position: absolute;
-      width: 1px;
-      min-width: 0;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
-    .carousel-numbers {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 4px;
-    }
-    .carousel-numbers button {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      color: var(--mute);
-      font-size: 13px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      transition:
-        color 0.2s,
-        background 0.2s;
-    }
-    .carousel-numbers button:hover {
-      color: var(--ink);
-      background: var(--line);
-    }
-    .carousel-numbers button[aria-current] {
-      color: #fbf8f3;
-      background: var(--ink);
     }
   }
 
@@ -1726,47 +1689,6 @@ img {
     transition: color 0.2s;
   }
   .project-card:hover .project-title {
-    color: var(--brand);
-  }
-  .project-description {
-    margin-top: 12px;
-    color: var(--ink-soft);
-    font-size: 15px;
-    line-height: 1.7;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .project-technologies {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-block: 20px 24px;
-  }
-  .project-card-footer {
-    margin-top: auto;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    padding-top: 18px;
-    border-top: 1px solid var(--line);
-    font-size: 13px;
-    color: var(--mute);
-  }
-  .project-open {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--ink);
-    font-size: 13px;
-    font-weight: 600;
-    white-space: nowrap;
-    padding-block: 8px;
-    transition: color 0.2s;
-  }
-  .project-card:hover .project-open {
     color: var(--brand);
   }
   .archive-hero {
@@ -3118,6 +3040,26 @@ img {
   }
 
   /* ---------- Keyframes ---------- */
+  @keyframes card-settle {
+    from {
+      scale: 0.94;
+    }
+    55% {
+      scale: 1.015;
+    }
+  }
+  @keyframes card-text {
+    from {
+      opacity: 0.25;
+      translate: 0 18px;
+    }
+  }
+  @keyframes card-rise {
+    from {
+      opacity: 0;
+      translate: 0 24px;
+    }
+  }
   @keyframes letter-rise {
     from {
       opacity: 0;
@@ -3407,28 +3349,12 @@ img {
   .project-card-content {
     padding: 18px 8px 0;
   }
-  .project-description {
-    -webkit-line-clamp: 2;
-  }
-  .project-technologies {
-    margin-block: 14px;
-  }
-  .project-card-footer {
-    padding-top: 8px;
-  }
   .project-meta {
     gap: 8px;
   }
   .project-category {
     letter-spacing: 0.04em;
     white-space: nowrap;
-  }
-  .carousel {
-    --side: 52px;
-    --gap: 8px;
-  }
-  .carousel-track > li[data-place="far"] {
-    transform: scale(0.93);
   }
   .experience-item {
     grid-template-columns: minmax(0, 1fr);
@@ -3589,6 +3515,10 @@ img {
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .carousel {
+    --rise: 0px;
+    --shift: 0%;
+  }
   html {
     scroll-behavior: auto;
   }

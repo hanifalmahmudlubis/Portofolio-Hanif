@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import type { Project } from "@/types/project";
 import { initials, projectCover } from "@/lib/project-cover";
 import BrowserFrame from "./BrowserFrame";
@@ -35,22 +34,6 @@ export default function ProjectCard({
         >
           <h3 className="project-title">{project.title}</h3>
         </Link>
-        <p className="project-description">{project.shortDescription}</p>
-        {!!project.technologies.length && (
-          <div className="project-technologies">
-            {project.technologies.slice(0, 3).map(({ technology }) => (
-              <span key={technology.id} className="tag">
-                {technology.name}
-              </span>
-            ))}
-          </div>
-        )}
-        <div className="project-card-footer">
-          <span>{project.projectType}</span>
-          <span className="project-open" aria-hidden="true">
-            View project <ArrowUpRight size={15} />
-          </span>
-        </div>
       </div>
     </article>
   );

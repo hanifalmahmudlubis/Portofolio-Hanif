@@ -503,7 +503,7 @@ test("editing a saved project uploads picked images at once and can delete them 
   expect(await images()).toHaveLength(0);
   await page.request.delete(`/api/projects/${project.id}`);
 });
-test("project slider moves by three, restarts on filtering and returns to the opened project", async ({
+test("project slider centers cards, restarts on filtering and returns to the opened project", async ({
   page,
 }) => {
   await signInApi(page.request);
@@ -524,32 +524,39 @@ test("project slider moves by three, restarts on filtering and returns to the op
     }
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const count = page.locator(".carousel-count");
-    const previous = page.getByRole("button", { name: "Previous projects" });
-    const next = page.getByRole("button", { name: "Next projects" });
-    await expect(count).toHaveText(`1–3 / ${total}`);
-    await expect(previous).toBeDisabled();
-    await next.click();
-    await expect(count).toHaveText(`4–6 / ${total}`);
-    await page.getByRole("button", { name: `Show project ${total}:` }).click();
-    await expect(count).toHaveText(`${total - 2}–${total} / ${total}`);
-    await expect(next).toBeDisabled();
-    await page
-      .getByRole("link", { name: `View project: Slider project ${total - 1}` })
-      .click();
+    const status = page.getByText(/^Project \d+ of \d+$/);
+    const card = (number: number) =>
+      page.locator(".carousel-track > li").nth(number - 1);
+    await expect(status).toHaveText(`Project 2 of ${total}`);
+    // Pressing a side card centers it; pressing the centered card opens it.
+    await card(3).click();
+    await expect(status).toHaveText(`Project 3 of ${total}`);
+    await expect(page).toHaveURL(/\/$/);
+    await card(3).getByRole("link").focus();
+    for (let number = 4; number < total; number++) {
+      await page.keyboard.press("ArrowRight");
+      await expect(status).toHaveText(`Project ${number} of ${total}`);
+    }
+    await card(total - 1).click();
     await expect(page).toHaveURL(/\/projects\/slider-project-/);
     await page.goBack();
-    await expect(count).toHaveText(`${total - 2}–${total} / ${total}`);
+    await expect(status).toHaveText(`Project ${total - 1} of ${total}`);
+    await expect(page.locator(".carousel")).toBeInViewport();
+
+    // Dragging with the mouse moves the slider without opening a project.
+    const box = (await card(total - 1).boundingBox())!;
+    await page.mouse.move(box.x + 100, box.y + 100);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 400, box.y + 100, { steps: 8 });
+    await page.mouse.up();
+    await expect(status).toHaveText(`Project ${total - 2} of ${total}`);
     await expect(page.locator(".carousel")).toBeInViewport();
 
     await page.goto(`/projects?project=slider-project-${total}`);
-    await expect(count).toHaveText(`${total - 2}–${total} / ${total}`);
+    await expect(status).toHaveText(`Project ${total} of ${total}`);
     await page.getByLabel("Search projects").fill("project");
     await expect(page).toHaveURL(/\/projects$/);
-    await expect(previous).toBeDisabled();
-
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect(count).toHaveText(/^\d+ \/ \d+$/);
+    await expect(status).toHaveText(/^Project 2 of/);
   } finally {
     for (const id of cleanup) await page.request.delete(`/api/projects/${id}`);
   }
