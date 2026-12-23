@@ -2,7 +2,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import type { Project } from "@/types/project";
-import ProjectCard from "./ProjectCard";
+import ProjectCarousel from "./ProjectCarousel";
 export default function ProjectGrid({
   projects,
   searchable = false,
@@ -12,6 +12,11 @@ export default function ProjectGrid({
 }) {
   const [category, setCategory] = useState("All projects");
   const [query, setQuery] = useState("");
+  /** A new filter starts at the first card, not at the last opened project. */
+  function forgetOpened() {
+    if (window.location.search)
+      window.history.replaceState(null, "", window.location.pathname);
+  }
   const categories = [
     "All projects",
     ...new Set(projects.map((project) => project.category)),
@@ -30,7 +35,10 @@ export default function ProjectGrid({
           {categories.map((item) => (
             <button
               key={item}
-              onClick={() => setCategory(item)}
+              onClick={() => {
+                setCategory(item);
+                forgetOpened();
+              }}
               aria-pressed={category === item}
               className="project-filter"
             >
@@ -46,7 +54,10 @@ export default function ProjectGrid({
               aria-label="Search projects"
               placeholder="Search projects or technologies…"
               value={query}
-              onChange={(event) => setQuery(event.target.value)}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                forgetOpened();
+              }}
             />
           </label>
         )}
@@ -55,11 +66,7 @@ export default function ProjectGrid({
         {filtered.length} projects found
       </p>
       {filtered.length ? (
-        <div className="project-grid">
-          {filtered.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
-          ))}
-        </div>
+        <ProjectCarousel key={`${category}|${query}`} projects={filtered} />
       ) : (
         <div className="empty-state">
           <p>No projects found.</p>

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { signInUi, png, sampleProject } from "./helpers";
+import { signInApi, signInUi, png, sampleProject } from "./helpers";
 test("an upload failure preserves the saved project and retry does not duplicate it", async ({
   page,
 }) => {
@@ -502,4 +502,55 @@ test("editing a saved project uploads picked images at once and can delete them 
   ).toHaveCount(0);
   expect(await images()).toHaveLength(0);
   await page.request.delete(`/api/projects/${project.id}`);
+});
+test("project slider moves by three, restarts on filtering and returns to the opened project", async ({
+  page,
+}) => {
+  await signInApi(page.request);
+  const cleanup: string[] = [];
+  try {
+    let total = (await (await page.request.get("/api/projects")).json()).length;
+    for (; total < 8; total++) {
+      const response = await page.request.post("/api/projects", {
+        data: {
+          ...sampleProject,
+          title: `Slider project ${total + 1}`,
+          slug: `slider-project-${total + 1}`,
+          published: true,
+        },
+      });
+      expect(response.status()).toBe(201);
+      cleanup.push((await response.json()).id);
+    }
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const count = page.locator(".carousel-count");
+    const previous = page.getByRole("button", { name: "Previous projects" });
+    const next = page.getByRole("button", { name: "Next projects" });
+    await expect(count).toHaveText(`1–3 / ${total}`);
+    await expect(previous).toBeDisabled();
+    await next.click();
+    await expect(count).toHaveText(`4–6 / ${total}`);
+    await page.getByRole("button", { name: `Show project ${total}:` }).click();
+    await expect(count).toHaveText(`${total - 2}–${total} / ${total}`);
+    await expect(next).toBeDisabled();
+    await page
+      .getByRole("link", { name: `View project: Slider project ${total - 1}` })
+      .click();
+    await expect(page).toHaveURL(/\/projects\/slider-project-/);
+    await page.goBack();
+    await expect(count).toHaveText(`${total - 2}–${total} / ${total}`);
+    await expect(page.locator(".carousel")).toBeInViewport();
+
+    await page.goto(`/projects?project=slider-project-${total}`);
+    await expect(count).toHaveText(`${total - 2}–${total} / ${total}`);
+    await page.getByLabel("Search projects").fill("project");
+    await expect(page).toHaveURL(/\/projects$/);
+    await expect(previous).toBeDisabled();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(count).toHaveText(/^\d+ \/ \d+$/);
+  } finally {
+    for (const id of cleanup) await page.request.delete(`/api/projects/${id}`);
+  }
 });

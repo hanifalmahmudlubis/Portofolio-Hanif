@@ -7,14 +7,19 @@ const TEXT = "main p, main dd, main .tag";
 
 /**
  * Public pages only: paragraphs ease in as they scroll into view, and the home page
- * always opens on the portrait screen unless a section was linked directly.
+ * always opens on the portrait screen unless a section was linked directly or the
+ * visitor comes back from a project.
  */
 export default function TextMotion() {
   const pathname = usePathname();
 
   useEffect(() => {
     const hash = window.location.hash;
-    if (pathname !== "/" || (hash && hash !== "#intro" && hash !== "#home"))
+    if (
+      pathname !== "/" ||
+      (hash && hash !== "#intro" && hash !== "#home") ||
+      new URLSearchParams(window.location.search).has("project")
+    )
       return;
     window.history.scrollRestoration = "manual";
     window.scrollTo({ top: 0, behavior: "instant" });

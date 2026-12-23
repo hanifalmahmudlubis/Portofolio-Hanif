@@ -1,13 +1,11 @@
 import Link from "next/link";
-import { ArrowUpRight, Github } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Container from "../ui/Container";
 import Reveal from "../ui/Reveal";
 import SectionHeading from "../ui/SectionHeading";
-import BrowserFrame from "../projects/BrowserFrame";
+import ProjectCarousel from "../projects/ProjectCarousel";
 import BarChart from "../charts/BarChart";
 import type { Project } from "@/types/project";
-import { initials, projectCover } from "@/lib/project-cover";
-import { safeUrl } from "@/lib/urls";
 import { projectsByCategory, projectsByYear } from "@/lib/insights";
 
 export default function Projects({ projects }: { projects: Project[] }) {
@@ -28,82 +26,7 @@ export default function Projects({ projects }: { projects: Project[] }) {
           </Reveal>
         </div>
         {projects.length ? (
-          <div className="showcase">
-            {projects.map((project, index) => {
-              const cover = projectCover(project);
-              const repository = safeUrl(project.githubUrl);
-              return (
-                <article key={project.id} className="showcase-item">
-                  <Reveal
-                    from={index % 2 ? "right" : "left"}
-                    className="showcase-media"
-                  >
-                    <Link
-                      href={`/projects/${project.slug}`}
-                      aria-label={`Preview ${project.title}`}
-                      className="showcase-visual"
-                    >
-                      <BrowserFrame
-                        src={cover}
-                        alt={project.title}
-                        url={`/projects/${project.slug}`}
-                        sizes="(max-width: 1023px) 100vw, 680px"
-                        fallback={initials(project.title)}
-                      />
-                    </Link>
-                  </Reveal>
-                  <Reveal from="up" delay={0.1}>
-                    <span className="showcase-number" aria-hidden="true">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <p className="showcase-meta">
-                      <span>{project.category}</span>
-                      <span>{project.projectType}</span>
-                      <span>{project.year}</span>
-                    </p>
-                    <h3>
-                      <Link
-                        href={`/projects/${project.slug}`}
-                        className="showcase-title block"
-                      >
-                        {project.title}
-                      </Link>
-                    </h3>
-                    <p className="showcase-description">
-                      {project.shortDescription}
-                    </p>
-                    {!!project.technologies.length && (
-                      <div className="showcase-stack">
-                        {project.technologies.map(({ technology }) => (
-                          <span key={technology.id} className="tag">
-                            {technology.name}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                    <div className="showcase-actions">
-                      <Link
-                        href={`/projects/${project.slug}`}
-                        className="button button-primary"
-                      >
-                        View case study <ArrowUpRight size={16} />
-                      </Link>
-                      {repository && (
-                        <a
-                          href={repository}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="social-link"
-                        >
-                          <Github size={17} /> Source
-                        </a>
-                      )}
-                    </div>
-                  </Reveal>
-                </article>
-              );
-            })}
-          </div>
+          <ProjectCarousel projects={projects} />
         ) : (
           <div className="empty-state">Projects will be added soon</div>
         )}
